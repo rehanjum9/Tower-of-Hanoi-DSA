@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tower of Hanoi: The 20 Minute Challenge!</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ======================= HEADER / TIMER REGION ======================= -->
+<header class="app-header">
+    <div class="app-title">
+        <svg class="app-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="8" y="56" width="48" height="5" rx="2.5" fill="currentColor"/>
+            <rect x="30" y="10" width="4" height="46" rx="2" fill="currentColor" opacity="0.4"/>
+            <rect x="12" y="46" width="40" height="8" rx="3" fill="currentColor" opacity="0.55"/>
+            <rect x="15" y="37" width="34" height="8" rx="3" fill="currentColor" opacity="0.68"/>
+            <rect x="18" y="28" width="28" height="8" rx="3" fill="currentColor" opacity="0.8"/>
+            <rect x="21" y="19" width="22" height="8" rx="3" fill="currentColor" opacity="0.9"/>
+            <rect x="24" y="10" width="16" height="8" rx="3" fill="currentColor"/>
+        </svg>
+        <div class="app-title-text">
+            <h1>Tower of Hanoi</h1>
+            <p class="app-subtitle">The 20 Minute Challenge!</p>
+        </div>
+    </div>
+
+    <div class="timer-region" aria-label="Challenge controls">
+        <button id="theme-toggle-btn" class="theme-toggle" type="button" role="switch" aria-checked="true" aria-label="Switch to light theme">
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" fill="currentColor"/>
+                <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="12" y1="1.5" x2="12" y2="4"/>
+                    <line x1="12" y1="20" x2="12" y2="22.5"/>
+                    <line x1="1.5" y1="12" x2="4" y2="12"/>
+                    <line x1="20" y1="12" x2="22.5" y2="12"/>
+                    <line x1="4.75" y1="4.75" x2="6.5" y2="6.5"/>
+                    <line x1="17.5" y1="17.5" x2="19.25" y2="19.25"/>
+                    <line x1="4.75" y1="19.25" x2="6.5" y2="17.5"/>
+                    <line x1="17.5" y1="6.5" x2="19.25" y2="4.75"/>
+                </g>
+            </svg>
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M20.5 14.65a8.5 8.5 0 1 1-9.15-11.4 7 7 0 0 0 9.15 11.4Z" fill="currentColor"/>
+            </svg>
+            <span class="theme-toggle-thumb" aria-hidden="true"></span>
+        </button>
+
+        <div class="timer-card" id="timer-card">
+            <div class="timer-card-row">
+                <svg class="timer-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="12" cy="13" r="8.25" stroke="currentColor" stroke-width="2"/>
+                    <path d="M12 9v4.25l2.75 1.75" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M9.25 2h5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <div class="timer-text-block">
+                    <span class="timer-label">Time Remaining</span>
+                    <span class="timer-display" id="timer-display">20:00</span>
+                </div>
+            </div>
+            <div class="timer-progress-track" aria-hidden="true">
+                <div class="timer-progress-fill" id="timer-progress-fill"></div>
+            </div>
+            <span id="timer-status-text" class="timer-status-text" role="status" aria-live="assertive"></span>
+        </div>
+
+        <button id="start-challenge-btn" class="btn btn-accent btn-start" type="button">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M7.5 5.2v13.6a1 1 0 0 0 1.52.85l10.73-6.8a1 1 0 0 0 0-1.7L9.02 4.35A1 1 0 0 0 7.5 5.2Z" fill="currentColor"/>
+            </svg>
+            <span id="start-challenge-btn-label">Start Challenge</span>
+        </button>
+    </div>
+</header>
+
+<p class="pre-start-banner" id="pre-start-banner" role="note">
+    The puzzle below is a preview. Click <strong>Start Challenge</strong> when you are ready.
+    The 20-minute countdown begins immediately and cannot be paused, so make sure you are ready to play.
+</p>
+
+<!-- ======================= MAIN LAYOUT ======================= -->
+<main class="layout">
+
+    <!-- ----------------------- GAME BOARD PANEL ----------------------- -->
+    <section class="panel board-panel" aria-label="Game board">
+
+        <div class="difficulty-row" role="group" aria-label="Difficulty selection">
+            <button class="difficulty-btn" data-disks="3" type="button">Easy <span>3 disks &middot; 7 moves</span></button>
+            <button class="difficulty-btn" data-disks="4" type="button">Medium <span>4 disks &middot; 15 moves</span></button>
+            <button class="difficulty-btn" data-disks="5" type="button">Hard <span>5 disks &middot; 31 moves</span></button>
+        </div>
+
+        <div class="pegs" id="pegs-container">
+            <div class="peg" data-peg="A" role="button" tabindex="0" aria-label="Peg A, Source, empty">
+                <div class="peg-rod" id="peg-rod-A"></div>
+                <div class="peg-base"></div>
+                <div class="peg-label">Peg A <span>Source</span></div>
+            </div>
+            <div class="peg" data-peg="B" role="button" tabindex="0" aria-label="Peg B, Spare, empty">
+                <div class="peg-rod" id="peg-rod-B"></div>
+                <div class="peg-base"></div>
+                <div class="peg-label">Peg B <span>Spare</span></div>
+            </div>
+            <div class="peg" data-peg="C" role="button" tabindex="0" aria-label="Peg C, Target, empty">
+                <div class="peg-rod" id="peg-rod-C"></div>
+                <div class="peg-base"></div>
+                <div class="peg-label">Peg C <span>Target</span></div>
+            </div>
+        </div>
+
+        <div id="feedback-banner" class="feedback-banner" role="status" aria-live="polite"></div>
+
+        <div class="controls-row">
+            <button id="hint-btn" class="btn" type="button" disabled>Hint</button>
+            <button id="undo-btn" class="btn" type="button" disabled>Undo</button>
+            <button id="restart-btn" class="btn" type="button" disabled>Restart Puzzle</button>
+        </div>
+    </section>
+
+    <!-- ----------------------- METRICS PANEL ----------------------- -->
+    <aside class="panel metrics-panel" aria-label="Game metrics">
+        <h2 class="panel-heading">Metrics</h2>
+
+        <dl class="metrics-list">
+            <div class="metric-row"><dt>Current Moves</dt><dd id="metric-current-moves">0</dd></div>
+            <div class="metric-row"><dt>Minimum Possible Moves</dt><dd id="metric-min-moves">7</dd></div>
+            <div class="metric-row"><dt>Difficulty</dt><dd id="metric-difficulty">Easy (3 disks)</dd></div>
+            <div class="metric-row"><dt>Hints Used (this puzzle)</dt><dd id="metric-hints-used">0</dd></div>
+            <div class="metric-row"><dt>Challenge Total Moves</dt><dd id="metric-cumulative-moves">0</dd></div>
+        </dl>
+
+        <h3 class="panel-subheading">Move History</h3>
+        <ol id="move-history-list" class="move-history-list">
+            <li class="move-history-empty">No moves yet.</li>
+        </ol>
+
+        <h3 class="panel-subheading">Live Stack Trace</h3>
+        <pre id="stack-trace" class="stack-trace">Make a move to see the real Java Stack operations.</pre>
+    </aside>
+
+    <!-- ----------------------- DSA LEARNING PANEL ----------------------- -->
+    <section class="panel learning-panel" aria-label="Data structures and algorithms notes">
+        <h2 class="panel-heading">Understanding the Data Structures</h2>
+
+        <div class="learning-grid">
+            <div class="learning-card">
+                <h3>Stack ADT &amp; LIFO</h3>
+                <p>Each peg is a <strong>Stack</strong> (Last-In, First-Out). Our Java
+                   class <code>DiskStack</code> supports only <code>push()</code>,
+                   <code>pop()</code>, <code>peek()</code>, and
+                   <code>isEmpty()</code> &mdash; enough to enforce every rule.</p>
+            </div>
+            <div class="learning-card">
+                <h3>Illegal moves &amp; push/pop</h3>
+                <p><code>GameBoard.isMoveLegal()</code> calls <code>peek()</code> on
+                   both pegs first. A move that isn't smaller than the top disk is
+                   rejected before any <code>push()</code>/<code>pop()</code> runs,
+                   so an illegal attempt never changes the move counter.</p>
+            </div>
+            <div class="learning-card">
+                <h3>Recursive decomposition</h3>
+                <p>Base case: 0 disks, nothing to move. For <var>n</var> disks: (1)
+                   move the top <var>n&minus;1</var> disks to the spare peg, (2) move
+                   disk <var>n</var> to the target, (3) move the <var>n&minus;1</var>
+                   disks from spare to target.</p>
+            </div>
+            <div class="learning-card">
+                <h3>Formula &amp; complexity</h3>
+                <p>The recurrence <strong>T(n) = 2&middot;T(n&minus;1) + 1</strong>
+                   solves to <strong>2<sup>n</sup> &minus; 1</strong> minimum moves.
+                   Time is <code>O(2<sup>n</sup>)</code>; the call stack only goes
+                   <code>O(n)</code> deep, but the full move list needs
+                   <code>O(2<sup>n</sup>)</code> space.</p>
+            </div>
+        </div>
+
+        <!-- ----------------------- STEP-BY-STEP LEARNING MODE ----------------------- -->
+        <div class="learning-mode-preview">
+            <h3 class="panel-subheading">Step-by-Step Learning Mode</h3>
+            <p>Watch the real Java recursive solution play out, move by move, on a
+               separate demonstration board. This never touches your own puzzle,
+               move history, or challenge statistics.</p>
+
+            <button id="open-learning-mode-btn" class="btn btn-accent" type="button">Show Me the Solution</button>
+
+            <div id="learning-mode-panel" class="learning-mode-panel hidden">
+                <div class="pegs pegs-small" id="learning-pegs-container">
+                    <div class="peg peg-demo" data-peg="A">
+                        <div class="peg-rod" id="learning-peg-rod-A"></div>
+                        <div class="peg-base"></div>
+                        <div class="peg-label">Peg A</div>
+                    </div>
+                    <div class="peg peg-demo" data-peg="B">
+                        <div class="peg-rod" id="learning-peg-rod-B"></div>
+                        <div class="peg-base"></div>
+                        <div class="peg-label">Peg B</div>
+                    </div>
+                    <div class="peg peg-demo" data-peg="C">
+                        <div class="peg-rod" id="learning-peg-rod-C"></div>
+                        <div class="peg-base"></div>
+                        <div class="peg-label">Peg C</div>
+                    </div>
+                </div>
+
+                <p id="learning-step-counter" class="learning-step-counter">Step 0 of 0</p>
+
+                <div class="playback-controls" role="group" aria-label="Learning mode playback">
+                    <button id="learning-prev-btn" class="btn" type="button">&laquo; Previous</button>
+                    <button id="learning-next-btn" class="btn" type="button">Next &raquo;</button>
+                    <button id="learning-autoplay-btn" class="btn" type="button">Autoplay</button>
+                    <button id="learning-pause-btn" class="btn" type="button">Pause</button>
+                    <button id="learning-reset-btn" class="btn btn-ghost" type="button">Reset Walkthrough</button>
+                    <button id="close-learning-mode-btn" class="btn btn-ghost" type="button">Close</button>
+                </div>
+
+                <div id="learning-annotation" class="learning-annotation" aria-live="polite">
+                    <p>Press Next or Autoplay to begin.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ======================= VICTORY MODAL ======================= -->
+<div id="victory-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-content">
+        <h2 id="victory-title">Puzzle Solved!</h2>
+        <p id="victory-summary" class="victory-summary"></p>
+        <div class="modal-actions">
+            <button id="victory-play-again" class="btn" type="button">Play Again</button>
+            <button id="victory-next-difficulty" class="btn btn-accent" type="button">Try Next Difficulty</button>
+            <button id="victory-close" class="btn btn-ghost" type="button">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- ======================= CHALLENGE COMPLETED MODAL =======================
+     Shown the moment the player clears every required difficulty (Easy,
+     Medium, Hard) before the 20-minute timer runs out. This is a UX
+     refinement on top of the official timer policy: the countdown still
+     never pauses or resets for any individual puzzle, hint, undo, restart,
+     or difficulty switch - it only stops HERE, once there is genuinely
+     nothing left to attempt, so it does not keep running pointlessly. -->
+<div id="challenge-complete-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="challenge-complete-title">
+    <div class="modal-content">
+        <h2 id="challenge-complete-title">Challenge Completed!</h2>
+        <p class="victory-summary">You cleared every difficulty level with time to spare. Final results:</p>
+        <dl class="metrics-list">
+            <div class="metric-row"><dt>Puzzles Completed</dt><dd id="complete-puzzles-completed">0</dd></div>
+            <div class="metric-row"><dt>Difficulty Levels Cleared</dt><dd id="complete-levels-cleared">None</dd></div>
+            <div class="metric-row"><dt>Total Valid Moves Executed</dt><dd id="complete-total-moves">0</dd></div>
+            <div class="metric-row"><dt>Total Hints Utilized</dt><dd id="complete-total-hints">0</dd></div>
+            <div class="metric-row"><dt>Time Remaining When Finished</dt><dd id="complete-time-remaining">00:00</dd></div>
+        </dl>
+        <div class="modal-actions">
+            <button id="challenge-complete-new-challenge-btn" class="btn btn-accent" type="button">Start a New Challenge</button>
+        </div>
+    </div>
+</div>
+
+<!-- ======================= TIME'S UP / FINAL SUMMARY MODAL =======================
+     Shown the instant the 20-minute countdown reaches zero. If the victory
+     modal happened to be open at that moment, this replaces it - the
+     timeout summary always takes precedence. -->
+<div id="timeout-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="timeout-title">
+    <div class="modal-content">
+        <h2 id="timeout-title">&#9201; Time's Up!</h2>
+        <p class="victory-summary">Here is how you did across the whole 20-minute challenge:</p>
+        <dl class="metrics-list">
+            <div class="metric-row"><dt>Puzzles Completed</dt><dd id="summary-puzzles-completed">0</dd></div>
+            <div class="metric-row"><dt>Difficulty Levels Cleared</dt><dd id="summary-levels-cleared">None</dd></div>
+            <div class="metric-row"><dt>Total Valid Moves Executed</dt><dd id="summary-total-moves">0</dd></div>
+            <div class="metric-row"><dt>Total Hints Utilized</dt><dd id="summary-total-hints">0</dd></div>
+        </dl>
+        <div class="modal-actions">
+            <button id="timeout-new-challenge-btn" class="btn btn-accent" type="button">Start a New Challenge</button>
+        </div>
+    </div>
+</div>
+
+<!-- ======================= LOADING OVERLAY ======================= -->
+<div id="loading-indicator" class="loading-indicator hidden" aria-hidden="true">
+    <span class="spinner"></span>
+    <span>Talking to the Java backend&hellip;</span>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

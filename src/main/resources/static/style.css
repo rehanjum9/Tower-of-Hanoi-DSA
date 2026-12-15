@@ -1,0 +1,1154 @@
+/* =========================================================================
+   Tower of Hanoi: The 20-Minute Challenge!
+   Premium dark theme. Vanilla CSS only - no frameworks, no build step.
+   ========================================================================= */
+
+:root,
+:root[data-theme="dark"] {
+    /* --- Surface & text colours --- */
+    --color-bg: #11131a;
+    --color-surface: #181b24;
+    --color-surface-alt: #1f2330;
+    --color-border: #2c3140;
+    --color-text: #e9ebf1;
+    --color-text-muted: #9aa1b2;
+
+    /* --- Accent & status colours (softened, no neon glow) --- */
+    --color-accent: #7b93e8;
+    --color-accent-strong: #6480da;
+    --color-success: #3fb88a;
+    --color-danger: #e2686c;
+    --color-warning: #d9a254;
+
+    /* --- Disk colours (Disk 1-3 are fixed by the assignment brief) --- */
+    --disk-1: #3fb88a; /* green  */
+    --disk-2: #9a6fdb; /* purple */
+    --disk-3: #d9555a; /* red    */
+    --disk-4: #4f8fd1; /* blue   */
+    --disk-5: #d9a254; /* amber  */
+    --disk-text: #11131a;
+
+    --color-hover-bg: #262b38;
+    --color-hover-border: #3a4154;
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme="light"] {
+    /* --- Surface & text colours --- */
+    --color-bg: #f3f4f8;
+    --color-surface: #ffffff;
+    --color-surface-alt: #eef0f5;
+    --color-border: #d9dce5;
+    --color-text: #20232d;
+    --color-text-muted: #666c7c;
+
+    /* --- Accent & status colours --- */
+    --color-accent: #4f63c4;
+    --color-accent-strong: #3d4fab;
+    --color-success: #1f9166;
+    --color-danger: #c73e42;
+    --color-warning: #b57a1e;
+
+    /* --- Disk colours (Disk 1-3 are fixed by the assignment brief) --- */
+    --disk-1: #1f9166; /* green  */
+    --disk-2: #7c4fc9; /* purple */
+    --disk-3: #c73e42; /* red    */
+    --disk-4: #2f6fb3; /* blue   */
+    --disk-5: #b5791e; /* amber  */
+    --disk-text: #ffffff;
+
+    --color-hover-bg: #e7e9f1;
+    --color-hover-border: #c3c8d6;
+
+    --shadow-card: 0 1px 2px rgba(20, 24, 40, 0.06), 0 8px 20px rgba(20, 24, 40, 0.08);
+}
+
+:root {
+    /* --- Spacing & shape --- */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-x: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1, h2, h3 {
+    margin: 0 0 0.5rem 0;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+code {
+    font-family: var(--font-mono);
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    padding: 0.05em 0.35em;
+    font-size: 0.92em;
+}
+
+/* Visible keyboard focus everywhere - never remove focus outlines. */
+:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+/* =========================================================================
+   Header / timer region (Phase 5 placeholder)
+   ========================================================================= */
+
+.app-header {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg) 100%);
+}
+
+.app-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.app-logo {
+    flex: none;
+    width: clamp(48px, 7vw, 76px);
+    height: clamp(48px, 7vw, 76px);
+    color: var(--color-accent);
+}
+
+.app-title-text h1 {
+    font-size: clamp(1.3rem, 3vw, 1.7rem);
+    line-height: 1.15;
+}
+
+.app-subtitle {
+    margin: 0.1rem 0 0;
+    color: var(--color-text-muted);
+    font-weight: 500;
+    font-size: 0.85rem;
+    letter-spacing: 0.01em;
+}
+
+.timer-region {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+/* =========================================================================
+   Theme toggle - a pill-shaped switch, not a rectangular button
+   ========================================================================= */
+
+.theme-toggle {
+    position: relative;
+    flex: none;
+    appearance: none;
+    width: 60px;
+    height: 32px;
+    padding: 0 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface-alt);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-toggle:hover {
+    border-color: var(--color-hover-border);
+}
+
+.theme-icon {
+    position: relative;
+    z-index: 1;
+    width: 14px;
+    height: 14px;
+    transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.theme-icon-sun {
+    color: var(--color-warning);
+    opacity: 0.35;
+}
+
+.theme-icon-moon {
+    color: var(--color-accent);
+    opacity: 1;
+}
+
+:root[data-theme="light"] .theme-icon-sun {
+    opacity: 1;
+}
+
+:root[data-theme="light"] .theme-icon-moon {
+    opacity: 0.35;
+}
+
+.theme-toggle-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    transition: transform 0.25s ease, background-color 0.2s ease;
+}
+
+:root[data-theme="light"] .theme-toggle-thumb {
+    transform: translateX(28px);
+    background: var(--color-warning);
+}
+
+/* =========================================================================
+   Timer card
+   ========================================================================= */
+
+.timer-card {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 168px;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-alt);
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.timer-card-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.timer-icon {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    color: var(--color-text-muted);
+    transition: color 0.3s ease;
+}
+
+.timer-text-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+}
+
+.timer-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-muted);
+}
+
+.timer-display {
+    font-family: var(--font-mono);
+    font-size: 1.55rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    color: var(--color-text);
+    transition: color 0.3s ease;
+}
+
+.timer-progress-track {
+    height: 5px;
+    border-radius: 999px;
+    background: var(--color-border);
+    overflow: hidden;
+}
+
+.timer-progress-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    background: var(--color-accent);
+    transition: width 0.3s linear, background-color 0.3s ease;
+}
+
+/* 5-minute warning: clear amber state, not colour alone - see .timer-status-text */
+.timer-card.timer-warning-five .timer-icon,
+.timer-display.timer-warning-five {
+    color: var(--color-warning);
+}
+
+.timer-card.timer-warning-five {
+    border-color: var(--color-warning);
+}
+
+.timer-progress-fill.timer-progress-warning-five {
+    background: var(--color-warning);
+}
+
+/* 1-minute warning: higher-priority red state, with a slow readable pulse
+   (disabled entirely under prefers-reduced-motion, see that media query below) */
+.timer-card.timer-warning-one .timer-icon,
+.timer-display.timer-warning-one {
+    color: var(--color-danger);
+}
+
+.timer-card.timer-warning-one {
+    border-color: var(--color-danger);
+    animation: timer-urgent-pulse 1.2s ease-in-out infinite;
+}
+
+.timer-progress-fill.timer-progress-warning-one {
+    background: var(--color-danger);
+}
+
+.timer-card.timer-expired .timer-icon,
+.timer-display.timer-expired {
+    color: var(--color-danger);
+}
+
+.timer-card.timer-expired {
+    border-color: var(--color-danger);
+    background: rgba(226, 104, 108, 0.1);
+    animation: none;
+}
+
+.timer-progress-fill.timer-progress-expired {
+    background: var(--color-danger);
+}
+
+/* Full-challenge-completed state: a calm success look, not a warning one */
+.timer-card.timer-complete {
+    border-color: var(--color-success);
+    background: rgba(63, 184, 138, 0.1);
+}
+
+.timer-card.timer-complete .timer-icon,
+.timer-card.timer-complete .timer-display {
+    color: var(--color-success);
+}
+
+.timer-card.timer-complete .timer-progress-fill {
+    background: var(--color-success);
+}
+
+@keyframes timer-urgent-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(226, 104, 108, 0.45); }
+    50%      { box-shadow: 0 0 0 5px rgba(226, 104, 108, 0); }
+}
+
+.timer-status-text {
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-text-muted);
+}
+
+/* This is the fix for the oversized timer card: the status text is empty
+   almost all of the time (it only ever holds a warning/completion
+   message - see script.js), but it used to reserve a full line of height
+   AND a flex gap for itself permanently, even with nothing to show. An
+   empty element removed from layout entirely contributes no height and
+   no gap, so the card now shrinks to fit its real content by default. It
+   only grows back - briefly, and only while there is an actual message
+   to read - when script.js sets real text into it. */
+.timer-status-text:empty {
+    display: none;
+}
+
+.timer-card.timer-warning-five .timer-status-text {
+    color: var(--color-warning);
+}
+
+.timer-card.timer-warning-one .timer-status-text,
+.timer-card.timer-expired .timer-status-text {
+    color: var(--color-danger);
+}
+
+.timer-card.timer-complete .timer-status-text {
+    color: var(--color-success);
+}
+
+/* =========================================================================
+   Start Challenge button
+   ========================================================================= */
+
+.btn-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.3rem;
+    border-radius: 999px;
+}
+
+.btn-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+
+.pre-start-banner {
+    margin: 0;
+    padding: 0.6rem 1.5rem;
+    background: var(--color-surface-alt);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.pre-start-banner.hidden {
+    display: none;
+}
+
+.dev-note {
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+    font-style: italic;
+    margin: 0.5rem 0 0 0;
+}
+
+/* =========================================================================
+   Layout
+   ========================================================================= */
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem 3rem;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.learning-panel {
+    grid-column: 1 / -1;
+}
+
+.panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 1.25rem;
+}
+
+.panel-heading {
+    font-size: 1.1rem;
+}
+
+.panel-subheading {
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-top: 1.25rem;
+}
+
+/* =========================================================================
+   Buttons
+   ========================================================================= */
+
+.btn {
+    appearance: none;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 500;
+    font-size: 0.92rem;
+    padding: 0.65rem 1.1rem;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    min-height: 44px; /* comfortable touch target */
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn:hover:not(:disabled) {
+    background: var(--color-hover-bg);
+    border-color: var(--color-hover-border);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.btn-accent {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #0b0d12;
+    font-weight: 600;
+}
+
+.btn-accent:hover:not(:disabled) {
+    background: var(--color-accent-strong);
+    border-color: var(--color-accent-strong);
+}
+
+.btn-ghost {
+    background: transparent;
+}
+
+/* =========================================================================
+   Difficulty selector
+   ========================================================================= */
+
+.difficulty-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+}
+
+.difficulty-btn {
+    flex: 1 1 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    border-radius: var(--radius-md);
+    padding: 0.65rem 0.9rem;
+    cursor: pointer;
+    min-height: 44px;
+    font: inherit;
+    font-weight: 600;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.difficulty-btn span {
+    font-weight: 400;
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+}
+
+.difficulty-btn.active {
+    border-color: var(--color-accent);
+    background: rgba(108, 140, 255, 0.12);
+}
+
+.difficulty-btn:hover:not(:disabled) {
+    border-color: #3a4154;
+}
+
+/* =========================================================================
+   Game board / pegs / disks
+   ========================================================================= */
+
+.pegs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    padding: 1rem 0.5rem 0;
+    min-height: 260px;
+}
+
+.peg {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    padding: 0.5rem 0.25rem 0.75rem;
+    border: 1px solid transparent;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.peg:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.peg.peg-selected {
+    border-color: var(--color-accent);
+    background: rgba(108, 140, 255, 0.08);
+}
+
+.peg.peg-hint-source {
+    border-color: var(--color-warning);
+    background: rgba(232, 165, 61, 0.1);
+}
+
+.peg.peg-hint-target {
+    border-color: var(--color-success);
+    background: rgba(53, 196, 136, 0.1);
+}
+
+/* Applied to #pegs-container whenever the challenge has not started yet,
+   or has already expired - belt-and-braces alongside the JavaScript guard
+   in onPegActivated(): pointer-events:none stops clicks from reaching the
+   pegs at all, not just visually dimming them. */
+.pegs.pegs-locked .peg {
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.hidden {
+    display: none;
+}
+
+.peg-rod {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+/* The vertical rod itself, drawn behind the disks. */
+.peg-rod::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 100%;
+    background: #3a4154;
+    border-radius: 3px;
+    z-index: 0;
+}
+
+.peg-base {
+    width: 92%;
+    height: 10px;
+    background: #3a4154;
+    border-radius: 4px;
+}
+
+.peg-label {
+    margin-top: 0.6rem;
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-align: center;
+}
+
+.peg-label span {
+    display: block;
+    font-weight: 400;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+.disk {
+    position: relative;
+    z-index: 1;
+    height: 30px;
+    margin-bottom: 4px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--disk-text);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    transition: background-color 0.2s ease;
+}
+
+/* Even 13%-wide steps so each disk is unambiguously larger than the last,
+   with disk 5 always the clear maximum - previously disk 5's width was
+   clamped by max-width to LESS than disk 4's, which hid the scaling. */
+.disk-1 { background: var(--disk-1); width: 42%; }
+.disk-2 { background: var(--disk-2); width: 55%; }
+.disk-3 { background: var(--disk-3); width: 68%; }
+.disk-4 { background: var(--disk-4); width: 81%; }
+.disk-5 { background: var(--disk-5); width: 97%; }
+
+.disk.disk-selected {
+    outline: 3px solid #fff;
+    outline-offset: 1px;
+}
+
+.disk.disk-just-moved {
+    animation: disk-pulse 0.4s ease-out;
+}
+
+@keyframes disk-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(108, 140, 255, 0.6); }
+    100% { box-shadow: 0 0 0 10px rgba(108, 140, 255, 0); }
+}
+
+/* =========================================================================
+   Feedback banner
+   ========================================================================= */
+
+.feedback-banner {
+    min-height: 2.4rem;
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius-md);
+    font-size: 0.88rem;
+    margin: 0.75rem 0;
+    border: 1px solid transparent;
+    background: var(--color-surface-alt);
+    color: var(--color-text-muted);
+}
+
+.feedback-banner.feedback-success {
+    border-color: rgba(53, 196, 136, 0.4);
+    background: rgba(53, 196, 136, 0.1);
+    color: var(--color-success);
+}
+
+.feedback-banner.feedback-error {
+    border-color: rgba(240, 88, 94, 0.4);
+    background: rgba(240, 88, 94, 0.1);
+    color: var(--color-danger);
+}
+
+.feedback-banner.feedback-info {
+    border-color: rgba(108, 140, 255, 0.4);
+    background: rgba(108, 140, 255, 0.1);
+    color: var(--color-accent);
+}
+
+.controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+/* =========================================================================
+   Metrics panel
+   ========================================================================= */
+
+.metrics-list {
+    margin: 0;
+}
+
+.metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.4rem 0;
+    border-bottom: 1px dashed var(--color-border);
+}
+
+.metric-row dt {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+}
+
+.metric-row dd {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.move-history-list {
+    margin: 0;
+    padding: 0.25rem;
+    list-style: none;
+    max-height: 180px;
+    overflow-y: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-alt);
+
+    /* Firefox custom scrollbar, kept in theme */
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+}
+
+.move-history-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.move-history-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.move-history-list::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    border-radius: 999px;
+}
+
+.move-history-list::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-text-muted);
+}
+
+.move-history-list li {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.8rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+}
+
+.move-history-list li:nth-child(even) {
+    background: rgba(127, 127, 127, 0.06);
+}
+
+.move-history-empty {
+    color: var(--color-text-muted);
+    font-style: italic;
+    font-family: var(--font-body) !important;
+}
+
+.stack-trace {
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 0.7rem 0.9rem;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* =========================================================================
+   Learning panel
+   ========================================================================= */
+
+.learning-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.85rem;
+}
+
+.learning-card {
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 0.95rem;
+}
+
+.learning-card h3 {
+    font-size: 0.88rem;
+    color: var(--color-accent);
+    margin-bottom: 0.35rem;
+}
+
+.learning-card p {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+}
+
+.learning-card p + p {
+    margin-top: 0.4rem;
+}
+
+.learning-mode-preview {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.learning-mode-preview > p {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    margin: 0.3rem 0 0.9rem;
+}
+
+.learning-mode-panel {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+/* A smaller, read-only variant of the main pegs, used only to demonstrate
+   the solution - this is a SEPARATE board from the player's real one, so
+   nothing here can ever overwrite the real game state. */
+.pegs-small {
+    min-height: 160px;
+}
+
+.pegs-small .peg-rod {
+    height: 130px;
+}
+
+.peg-demo {
+    cursor: default;
+}
+
+.peg-demo:hover {
+    background: none;
+}
+
+.learning-step-counter {
+    margin: 0.75rem 0 0.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+}
+
+.playback-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.learning-annotation {
+    margin-top: 0.9rem;
+    padding: 0.8rem 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+}
+
+.learning-annotation p {
+    margin: 0 0 0.5rem;
+}
+
+.learning-annotation p:last-child {
+    margin-bottom: 0;
+}
+
+.learning-annotation .stack-trace {
+    margin: 0.4rem 0;
+}
+
+/* =========================================================================
+   Victory modal
+   ========================================================================= */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 6, 10, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 50;
+}
+
+.modal-overlay.hidden {
+    display: none;
+}
+
+.modal-content {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 1.75rem;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+}
+
+.victory-summary {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    margin: 0.75rem 0 1.5rem;
+    line-height: 1.6;
+}
+
+.modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+}
+
+/* =========================================================================
+   Loading indicator
+   ========================================================================= */
+
+.loading-indicator {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.6rem 1rem;
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+    box-shadow: var(--shadow-card);
+    z-index: 60;
+}
+
+.loading-indicator.hidden {
+    display: none;
+}
+
+.spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--color-border);
+    border-top-color: var(--color-accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* =========================================================================
+   Responsiveness
+   ========================================================================= */
+
+/* =========================================================================
+   Header responsiveness - three tiers:
+
+   1. Wide desktop (above 900px): one row, logo+title on the left, theme
+      toggle / timer / Start button on the right - the original layout.
+
+   2. Narrow desktop / tablet / split-screen (641px-900px): the single row
+      starts feeling crowded before it is actually narrow enough to call
+      "mobile". The header becomes two centered rows instead: the branding
+      (still a horizontal logo+title lockup) centered on its own row, and
+      the theme toggle / timer / Start button centered as a group on the
+      row below.
+
+   3. Mobile (640px and narrower): branding stacks logo-above-text and
+      centers fully. The theme toggle moves to a small, fixed top-right
+      corner control (explicitly allowed by the design brief, as long as
+      it still reads as intentional) so the timer card and Start button
+      can be centered as their own clean, symmetrical column underneath,
+      each a comfortable, easy-to-tap width instead of competing for space
+      in a cramped single row.
+   ========================================================================= */
+
+@media (max-width: 900px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .app-header {
+        flex-direction: column;
+        justify-content: center;
+        padding: 0.9rem 1.5rem;
+    }
+
+    .app-title {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .timer-region {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 640px) {
+    .app-header {
+        padding: 1rem 1.1rem 1.1rem;
+        gap: 0.9rem;
+    }
+
+    .app-title {
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+
+    .app-title-text {
+        text-align: center;
+    }
+
+    .app-subtitle {
+        margin-top: 0.15rem;
+    }
+
+    /* Tucked into the header's own top-right corner instead of sitting in
+       the controls row - with the row down to just the timer card and the
+       Start button, both can be centered as one clean, deliberate column. */
+    .theme-toggle {
+        position: absolute;
+        top: 1rem;
+        right: 1.1rem;
+    }
+
+    .timer-region {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.65rem;
+    }
+
+    .timer-card {
+        width: 100%;
+        max-width: 280px;
+        min-width: 0;
+    }
+
+    .btn-start {
+        width: 100%;
+        max-width: 280px;
+        justify-content: center;
+    }
+
+    .pegs {
+        gap: 0.5rem;
+    }
+
+    .peg-rod {
+        height: 160px;
+    }
+
+    .disk {
+        height: 26px;
+        font-size: 0.78rem;
+    }
+
+    .layout {
+        padding: 1rem 0.85rem 2.5rem;
+    }
+}
+
+/* =========================================================================
+   Reduced motion
+   ========================================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
+}

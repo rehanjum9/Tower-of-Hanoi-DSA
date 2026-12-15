@@ -1,0 +1,32 @@
+# Java and Maven build files
+target/
+out/
+*.class
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Deployment files
+.vercel/
+
+# Temporary files and logs
+*.log
+*.tmp
+*.bak
+
+# Private academic documents and backups
+*.docx
+*.zip
+
+# Environment variables and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
