@@ -296,6 +296,86 @@ button will be extended to also start the real countdown — it is not a
 hack that gets deleted later, only its "(dev preview)" labelling and
 banner text will go away once the timer is wired in.
 
+## Docker and Vercel deployment (Phase 8A - preparation only, not deployed yet)
+
+This section documents how to build and run the production container
+locally. **Nothing has been deployed to Vercel yet** - this is
+preparation, verified locally, ready for a deliberate deployment step
+later.
+
+### Building and running the container locally
+
+Requires Docker Desktop (or any Docker-compatible engine) running
+locally.
+
+```bash
+docker build -f Dockerfile.vercel -t tower-of-hanoi-dsa .
+docker run -d -p 8080:8080 --name hanoi tower-of-hanoi-dsa
+```
+
+Then open **http://localhost:8080** exactly as with `./mvnw spring-boot:run`
+- same homepage, same REST API, same everything. Stop it with
+`docker stop hanoi && docker rm hanoi`.
+
+### Why the file is named `Dockerfile.vercel`
+
+Vercel's Container Runtime looks for a file with this exact name first,
+and when present, builds it directly as a container deployment - this
+takes precedence over Vercel trying to auto-detect a framework for what
+is, from the outside, "just a Maven project." No `vercel.json` is needed
+for this: it is only required to *force* container mode when a
+`Dockerfile.vercel` isn't already doing that job, or for multi-service
+projects - neither applies here (one Dockerfile, one service).
+
+### The one Vercel project setting this deployment will need: `PORT`
+
+Vercel's Container Runtime routes incoming traffic to port **80** by
+default, or to whatever port you set as the `PORT` environment variable
+in the Vercel project's own settings (Project → Settings → Environment
+Variables) - Vercel then injects that same value into the running
+container. `application.properties` reads it directly
+(`server.port=${PORT:8080}`), falling back to **8080** when no `PORT` is
+set at all - which is exactly what happens in ordinary local development
+and in the plain `docker run` command above, so neither of those changed
+at all.
+
+**When this project is actually deployed** (a later phase, not yet), the
+Vercel project's environment variables need `PORT=8080` added, so
+Vercel's router and the container agree on the same port. Without this
+one setting, Vercel would route to port 80 while the container is only
+listening on 8080, and every request would fail to connect.
+
+### What was verified locally before this was written
+
+- The image builds successfully with Docker Desktop installed on this
+  machine (confirmed; Docker was not running, so it was started first,
+  then the build and the checks below were run against the real result -
+  see the Phase 8A summary for the full list).
+- The container serves the homepage, `style.css`, `script.js`, and the
+  REST API (`/api/hanoi/new`, `/api/hanoi/solution`) correctly on its
+  default port.
+- Setting `-e PORT=3000` on `docker run` made the container listen on
+  3000 instead of 8080, confirmed by both the startup log and a real
+  request - proving the exact mechanism Vercel's Container Runtime relies
+  on actually works in this image.
+- `docker stop` triggers Spring Boot's graceful shutdown log output
+  ("Commencing graceful shutdown... Graceful shutdown complete") and the
+  container exits with code 143 (a clean SIGTERM exit, not a crash) -
+  this matters because Vercel sends SIGTERM with a 30-second grace period
+  when scaling a container down.
+- The frontend's only API base URL is the relative path `/api/hanoi`
+  (same-origin), and the only `localhost`/`127.0.0.1` reference anywhere
+  in `script.js` is the development-only timer test hook's own guard
+  condition - confirmed by searching the file directly. Once deployed,
+  that hostname check will correctly evaluate to false on a real Vercel
+  domain, so the hook will not exist there at all (see Phase 6's notes on
+  this same mechanism).
+- The stateless backend design (no server-side session, no shared
+  in-memory game state - see "Why the backend is stateless" above) was
+  already built for exactly this kind of environment: a container that
+  can be scaled, restarted, or replaced at any time without losing
+  anything, because nothing worth losing is ever stored in it.
+
 ## REST API reference
 
 All endpoints are under `/api/hanoi`. Every endpoint that acts on a game

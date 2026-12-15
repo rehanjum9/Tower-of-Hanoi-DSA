@@ -1,0 +1,55 @@
+# Only what Maven actually needs to build and run the jar should ever
+# reach the Docker build context - everything below either isn't needed
+# for the build, or genuinely should never leave this machine.
+
+# ===== Version control =====
+.git/
+.gitignore
+
+# ===== Build artifacts (rebuilt fresh inside the image every time) =====
+target/
+out/
+*.class
+
+# ===== IDE / editor files =====
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ===== Other deployment tooling, not relevant to this build =====
+.vercel/
+
+# ===== Logs, caches, temporary files =====
+*.log
+hanoi-run.log
+logs/
+*.tmp
+.cache/
+
+# ===== Backups / archives =====
+*.zip
+*.bak
+*.orig
+
+# ===== Credentials and secrets - never send these into a build context =====
+.env
+.env.*
+*.pem
+*.key
+application-secrets.properties
+application-local.properties
+
+# ===== Professor's original assignment document =====
+Assignment_*.docx
+Assignment_*.pdf
+
+# ===== Personal / private academic material =====
+*private*
+*PRIVATE*
+
+# ===== Documentation (not needed to build or run the application) =====
+README.md
+REQUIREMENTS.md
+docs/

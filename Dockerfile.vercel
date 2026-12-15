@@ -1,0 +1,67 @@
+# =============================================================================
+# Dockerfile.vercel - production container build for Tower of Hanoi.
+#
+# Named "Dockerfile.vercel" (rather than plain "Dockerfile") on purpose:
+# Vercel's Container Runtime looks for this exact filename first and, when
+# present, builds it directly as a container deployment - it takes
+# precedence over any framework Vercel might otherwise try to auto-detect
+# for a Maven/Java project. No vercel.json is needed for this single-service
+# setup; see README.md, "Docker and Vercel deployment," for the full
+# reasoning and the one Vercel project setting (PORT) you still configure
+# by hand in the dashboard.
+#
+# Two stages:
+#   1. "build"   - compiles the Spring Boot executable jar with Maven
+#                  (via the project's own Maven Wrapper, so the exact same
+#                  Maven version used everywhere else in this project is
+#                  used here too - nothing new to keep in sync).
+#   2. (final)   - a lightweight JRE-only image that just runs that jar.
+#                  The JDK, Maven, and all source code stay in the first
+#                  stage and never end up in the image that actually runs.
+# =============================================================================
+
+# ---------- Stage 1: build the Spring Boot executable jar ----------
+FROM eclipse-temurin:21-jdk AS build
+WORKDIR /workspace
+
+# Copy only the files Maven needs to resolve dependencies first. Docker
+# caches each instruction as its own layer, so as long as pom.xml and the
+# wrapper don't change, this dependency-download layer is reused on every
+# later build instead of re-downloading the internet each time.
+COPY pom.xml mvnw mvnw.cmd ./
+COPY .mvn .mvn
+RUN chmod +x mvnw && ./mvnw -q -B dependency:go-offline
+
+# Now copy the real source and build the actual jar. Tests are skipped
+# here on purpose: they already ran (and must keep passing) as part of
+# this project's own regression process before a Dockerfile.vercel build
+# is ever attempted - repeating them inside every container build would
+# only slow down deployments without checking anything new.
+COPY src src
+RUN ./mvnw -q -B package -DskipTests
+
+# ---------- Stage 2: minimal runtime image ----------
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+
+# Runs as a plain, unprivileged user rather than root - a small, standard
+# container-security practice that costs nothing here since the app never
+# needs elevated privileges for anything it does.
+RUN addgroup -S hanoi && adduser -S hanoi -G hanoi
+USER hanoi
+
+COPY --from=build /workspace/target/hanoi-*.jar app.jar
+
+# Vercel's Container Runtime routes traffic to port 80 by default, or to
+# whatever port you set as the PORT environment variable in the Vercel
+# project's own settings (Project -> Settings -> Environment Variables).
+# This project's application.properties reads that same PORT variable
+# (server.port=${PORT:8080}) and falls back to 8080 when it is not set -
+# which is exactly what happens in ordinary local development, so nothing
+# about running this locally changes. EXPOSE here documents 8080 as the
+# port this image listens on by default; see README.md for the one-line
+# Vercel project setting (PORT=8080) that keeps Vercel's router pointed at
+# the same port the container actually uses.
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
